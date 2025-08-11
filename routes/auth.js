@@ -3,6 +3,8 @@ const { Router } = require('express');
 const { models } = require('../models');
 const router = Router();
 //const passport = require('passport');
+const sequelize = require('./../models/index').sequelize; // importa tu instancia sequelize
+
 
 const passport = require('../config/passport'); // Ruta correcta al archivo passport.js
 const LocalStrategy = require("passport-local").Strategy;
@@ -17,7 +19,7 @@ console.log("callbackFrontendtest:" + process.env.CALLBACKURLFRONT)
 
 
 const register = async (req, res) => {
-  const { name, email, telefon, password, role } = req.body;
+  const { name, email, telefon, password, role, storeName } = req.body;
 
   try {
     const user = await models.Users.findOne({ where: { email: email } });
@@ -38,12 +40,14 @@ const register = async (req, res) => {
     let newCart;
     // Create a new Cart
     if (role === 'user') {
-       newCart = await models.Cart.create();
+      newCart = await models.Cart.create();
       console.log("new Cart's auto-generated ID:", JSON.stringify(newCart.id));
-    } else{
-       newCart= ''
+    } else {
+      newCart = ''
     }
     // Create a new user
+    const t = await sequelize.transaction(); //to be sure that both transaction was ok
+
     try {
       const newUser = await models.Users.create({
         name: name,
@@ -52,22 +56,46 @@ const register = async (req, res) => {
         password: hashedPassword,
         cartId: newCart.id,
         role: role
-      });
+      }, { transaction: t },
+      );
+      //create store
+      let newStore = null;
+      if (role === 'store') {
+        newStore = await models.Stores.create({
+          storeName: storeName,
+          userId: newUser.id
+        }, { transaction: t },
+        );
+      }
+
       console.log("new user's auto-generated ID:", JSON.stringify(newUser.id));
+
       //res.status(201).send(`User added with ID: ${newUser.id}`);
       //res.status(201).json({ success: true, userId: newUser.id });
-      return res.status(200).json({ success: true, message: 'Login successful', id: newUser.id, name: newUser.name, email: newUser.email, cartId: newUser.cartId, role: newUser.role });
-
-
+      await t.commit();
+      return res.status(200).json({
+        success: true,
+        message: 'Login successful',
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        cartId: newUser.cartId,
+        role: newUser.role,
+        storeId: newStore ? newStore.id : null,
+      });   
+      
+      
       //res.redirect("login");
     } catch (error) {
       console.error(error);
       res.status(500).json({ success: false, error: 'Internal Server Error' });
+      await t.rollback();
     }
-
+    
 
   } catch (err) {
     console.log("first error")
+    console.log(err)
     res.status(500).json({ message: err.message });
   }
 };

@@ -17,7 +17,10 @@ passport.use(new LocalStrategy({
       console.log("entre passport")
       //console.log(email)
       //console.log(password)
-      const usuario = await models.Users.findOne({ where: { email: email } });
+      const usuario = await models.Users.findOne({
+        where: { email: email },
+        include: [{ model: models.Stores, as: 'store' }]
+      });
       //console.log(usuario.id)
       //console.log(usuario)
       if (!usuario) {
@@ -47,7 +50,7 @@ passport.use(new LocalStrategy({
 
 //console.log('Google Client ID:', process.env.GOOGLE_CLIENT_ID);
 //console.log('Google Client Secret:', process.env.GOOGLE_CLIENT_SECRET);
-const callbackBackend = process.env.CALLBACKURL || 'https://e-commerceapp-backend-gqme.onrender.com'; 
+const callbackBackend = process.env.CALLBACKURL || 'https://e-commerceapp-backend-gqme.onrender.com';
 
 // Estrategia Google
 passport.use(new GoogleStrategy({

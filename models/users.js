@@ -58,6 +58,7 @@ const getUsersModel = (sequelize, { DataTypes }) => {
   });
 
   Users.associate = (models) => {
+    Users.hasOne(models.Stores, { foreignKey: 'userId', as: 'store' });
     Users.hasMany(models.Orders);
     Users.belongsTo(models.Cart, { foreignKey: 'cartId' }); // Asegúrate de usar el nombre del modelo correcto
   };

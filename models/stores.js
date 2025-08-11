@@ -1,3 +1,5 @@
+const { v4: uuidv4 } = require('uuid');
+
 const getStoresModel = (sequelize, { DataTypes }) => {
   const Stores = sequelize.define('stores', {
     id: {
