@@ -5,6 +5,7 @@ const getProductModel = require('./product');
 const getCartModel = require('./cart');
 const getCartProductModel = require('./cart_products');
 const getProductsOrdersModel = require('./products_orders');
+const getStoresModel = require('./stores')
 
 const config = require('../config');
 /*
@@ -46,6 +47,7 @@ if (process.env.NODE_ENV === 'production') {
 
 const models = {
   Users: getUsersModel(sequelize, Sequelize),
+  Stores: getStoresModel(sequelize, Sequelize),
   Orders: getOrdersModel(sequelize, Sequelize),
   Product: getProductModel(sequelize, Sequelize),
   Cart: getCartModel(sequelize, Sequelize),

@@ -33,12 +33,22 @@ const getProductModel = (sequelize, { DataTypes }) => {
         isUrl: true, // Validar que sea una URL válida
       },
     },
+    storeId: {
+      type: DataTypes.STRING, // UUID de la store
+      allowNull: false,
+      references: {
+        model: 'stores',
+        key: 'id',
+      },      
+      onDelete: 'CASCADE',
+    },
   }, {
     timestamps: false
   });
 
   // Definición de las asociaciones
-  Product.associate = (models) => {
+  Product.associate = (models) => {    
+    Product.belongsTo(models.Stores, { foreignKey: 'storeId', as: 'store' });
     Product.belongsToMany(models.Orders, { through: models.Products_orders });
     Product.belongsToMany(models.Cart, { through: models.Cart_product }); // Usar 'Cart_product' en lugar de 'Cart_Product'
 
