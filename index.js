@@ -111,6 +111,7 @@ app.use('/users', routes.userRouter);
 app.use('/product', routes.productRouter);
 app.use('/order', routes.orderRouter);
 app.use('/cart', routes.cartRouter);
+app.use('/storeadmin', routes.storeRouter);
 //app.use('/', routes.authRouter);
 app.use('/', routes.authRouter); // Asegúrate de que authRouter esté correctamente definido en tu objeto routes
 app.use('/', routes.paymentRouter); 

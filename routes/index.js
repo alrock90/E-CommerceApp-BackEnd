@@ -5,7 +5,7 @@ const orderRouter = require('./orders');
 const authRouter = require('./auth');
 const cartRouter = require('./carts');
 const paymentRouter = require('./payment');
-
+const storeRouter = require('./store');
 
 const router = express.Router();
 
@@ -19,5 +19,6 @@ const router = express.Router();
     orderRouter,
     authRouter,
     cartRouter,
-    paymentRouter
+    paymentRouter,
+    storeRouter
   }

@@ -89,7 +89,7 @@ console.log("secretkey:"+secretKey)
   if (!req.cookies) {
     console.log("Cookies not found. Please login again.");
     return res.status(401).json({ success: false, message: 'Please login again' });
-  }  
+  }
   const token = req.cookies.session_token; // Obtén la cookie
   if (!token) {
     console.log("Token not found. Please login again.");

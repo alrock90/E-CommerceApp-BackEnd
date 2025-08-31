@@ -9,6 +9,7 @@ const getProductModel = (sequelize, { DataTypes }) => {
       },
     },
     description: { type: DataTypes.STRING, },
+    
     price: {
       type: DataTypes.DECIMAL(10, 2), // Precisión de 10 dígitos, 2 decimales
       allowNull: false,
@@ -21,6 +22,13 @@ const getProductModel = (sequelize, { DataTypes }) => {
     stock: {
       type: DataTypes.INTEGER, // Precisión de 10 dígitos, 2 decimales
       allowNull: false,
+    },
+    soldCount: {
+      type: DataTypes.INTEGER, // Precisión de 10 dígitos, 2 decimales
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     category: {
       type: DataTypes.STRING,
@@ -39,7 +47,7 @@ const getProductModel = (sequelize, { DataTypes }) => {
       references: {
         model: 'stores',
         key: 'id',
-      },      
+      },
       onDelete: 'CASCADE',
     },
   }, {
@@ -47,7 +55,7 @@ const getProductModel = (sequelize, { DataTypes }) => {
   });
 
   // Definición de las asociaciones
-  Product.associate = (models) => {    
+  Product.associate = (models) => {
     Product.belongsTo(models.Stores, { foreignKey: 'storeId', as: 'store' });
     Product.belongsToMany(models.Orders, { through: models.Products_orders });
     Product.belongsToMany(models.Cart, { through: models.Cart_product }); // Usar 'Cart_product' en lugar de 'Cart_Product'
