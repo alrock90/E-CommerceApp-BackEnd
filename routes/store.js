@@ -10,20 +10,16 @@ const cartNotFound = 'Cart item not found';
 // Middleware para proteger las rutas con Passport
 const authenticateUser = passport.authenticate('local', { session: false });
 
-const getCart = async (req, response) => {
-  //console.log(req.user);
-  const user = req.user;
-  //const cartId = parseInt(req.params.id);
-  console.log("userId:", user.id)
-  console.log("cartId:", user.cartId)
+const getStore = async (req, response) => {
+  console.log("entre a getStore by store")
   try {
-    const cartUser = await models.Cart.findAll({
+    const storeItems = await models.Product.findAll({
       where: {
-        id: user.cartId
-      },
-      include: [models.Product]
+        storeId: req.storeId
+      }
+    //  include: [models.Product]
     });
-    response.status(200).json(cartUser[0].products);
+    response.status(200).json(storeItems);
 
   } catch (error) {
     console.error("Error getting Cart:", error);
@@ -204,7 +200,7 @@ async function isStore(req, res, next) {
     response.status(401).json({ error: "Internal server error" });
   }
 }
-//router.get('/', isAuthenticated, getCart);
+router.get('/', isAuthenticated,isStore, getStore);
 
 router.post('/', isAuthenticated, isStore, addProduct);
 //router.put('/', isAuthenticated, updateItem);
